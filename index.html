@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GROWSHOP</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: #ffffff;
+            width: 100%;
+            min-height: 100vh;
+            font-family: Arial, Helvetica, sans-serif;
+            padding-top: 110px;
+        }
+        nav {
+            width: 100%;
+            background-color: #f5f5f5;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .nav-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 16px;
+            height: 56px;
+        }
+        .logo-container { height: 100%; display: flex; align-items: center; flex-shrink: 0; cursor: pointer; }
+        .logo-full { height: 38px; max-height: 38px; pointer-events: none; user-select: none; }
+        .menu-icon {
+            width: 24px; height: 24px; cursor: pointer; display: flex; flex-direction: column;
+            justify-content: center; gap: 5px; outline: none; -webkit-tap-highlight-color: transparent;
+            padding: 4px; border-radius: 4px; flex-shrink: 0;
+        }
+        .menu-icon span { display: block; width: 100%; height: 2.5px; background-color: #333333; border-radius: 2px; }
+        .nav-bottom { padding: 0 16px 8px 16px; }
+        .marquee-container { overflow: hidden; height: 20px; display: flex; align-items: center; }
+        .marquee-track { display: flex; animation: marquee 25s linear infinite; white-space: nowrap; }
+        .marquee-text { color: #555555; font-size: 11px; font-weight: 500; padding-right: 50px; }
+        @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        .sidebar-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.5); z-index: 999; display: none;
+        }
+        .sidebar-overlay.active { display: block; }
+        .sidebar {
+            position: fixed; top: 0; right: -280px; width: 260px; height: 100%;
+            background-color: #ffffff; z-index: 1000; box-shadow: -2px 0 12px rgba(0,0,0,0.15);
+            transition: right 0.3s ease; display: flex; flex-direction: column; padding: 20px 16px;
+        }
+        .sidebar.active { right: 0; }
+        .sidebar-close {
+            align-self: flex-end; background: none; border: none; font-size: 22px;
+            cursor: pointer; color: #333333; outline: none; padding: 4px 8px;
+        }
+        .sidebar-menu { list-style: none; margin-top: 16px; display: flex; flex-direction: column; gap: 2px; }
+        .sidebar-menu li a {
+            display: block; padding: 12px 14px; text-decoration: none; color: #333333;
+            font-size: 15px; font-weight: 600; border-radius: 6px;
+        }
+        .page { display: none; }
+        .page.active { display: block; }
+        .banner-section { width: 100%; padding: 0 10px; margin-top: 4px; }
+        .banner-container { width: 100%; border-radius: 8px; overflow: hidden; }
+        .banner-slide { width: 100%; display: none; }
+        .banner-slide.active { display: block; }
+        .banner-dots { display: flex; justify-content: center; gap: 6px; margin-top: 6px; }
+        .banner-dot {
+            width: 7px; height: 7px; border-radius: 50%; background-color: #cccccc;
+            cursor: pointer; border: none; outline: none;
+        }
+        .banner-dot.active { background-color: #f7971e; }
+        .section-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 16px 14px 8px 14px;
+        }
+        .section-title { font-size: 16px; font-weight: 700; color: #1a1a1a; }
+        .grid-container {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+            padding: 0 10px 14px 10px;
+        }
+        .grid-card {
+            position: relative; background-color: #d4d4d4; border-radius: 8px;
+            overflow: hidden; cursor: pointer; aspect-ratio: 16/10; outline: none;
+            -webkit-tap-highlight-color: transparent; border: none; display: block; width: 100%;
+        }
+        .grid-card:active { transform: scale(0.97); }
+        .grid-card img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+        .section-divider { height: 1px; background-color: #e8e8e8; margin: 4px 10px; }
+        .back-btn {
+            display: flex; align-items: center; gap: 6px; padding: 12px 14px 0 14px;
+            cursor: pointer; font-size: 14px; font-weight: 600; color: #333333;
+            background: none; border: none; outline: none;
+        }
+        .back-btn svg { width: 18px; height: 18px; }
+        .category-title {
+            padding: 12px 14px 4px 14px; font-size: 18px; font-weight: 700;
+            color: #1a1a1a; text-align: center;
+        }
+        .category-search { padding: 8px 14px 0 14px; }
+        .category-search-input {
+            width: 100%; padding: 10px 12px; border: 2px solid #e0e0e0;
+            border-radius: 8px; font-size: 14px; outline: none;
+        }
+        .items-container {
+            padding: 8px 10px 16px 10px; display: flex; flex-direction: column; gap: 8px;
+        }
+        .item-card {
+            display: flex; align-items: center; justify-content: space-between;
+            background-color: #e8e8e8; border-radius: 8px; padding: 12px 14px; gap: 10px;
+        }
+        .item-card.hidden { display: none; }
+        .item-icon { width: 36px; height: 36px; flex-shrink: 0; }
+        .item-info { flex: 1; min-width: 0; }
+        .item-name { font-size: 13px; font-weight: 700; color: #1a1a1a; margin-bottom: 2px; }
+        .item-price { font-size: 12px; font-weight: 600; color: #cc7a00; }
+        .item-admin { font-size: 10px; color: #999999; margin-top: 1px; }
+        .item-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+        .qty-btn {
+            width: 28px; height: 28px; border-radius: 50%; border: 2px solid #bbbbbb;
+            background: #ffffff; font-size: 16px; font-weight: 700; color: #444444;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            outline: none; line-height: 1; padding: 0;
+        }
+        .qty-btn:active { border-color: #f7971e; color: #f7971e; }
+        .qty-display { font-size: 15px; font-weight: 700; color: #1a1a1a; min-width: 20px; text-align: center; }
+        .buy-btn {
+            background: linear-gradient(135deg, #f7971e, #ffd200); color: #1a1a1a;
+            border: none; padding: 9px 16px; border-radius: 6px; font-weight: 700;
+            font-size: 12px; cursor: pointer; outline: none; white-space: nowrap;
+        }
+        .buy-btn:active { transform: scale(0.96); }
+        .checkout-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.6); z-index: 2000; display: none;
+            justify-content: center; align-items: center; padding: 16px;
+        }
+        .checkout-overlay.active { display: flex; }
+        .checkout-modal {
+            background-color: #ffffff; border-radius: 12px; padding: 20px 16px;
+            width: 100%; max-width: 400px; max-height: 90vh; overflow-y: auto;
+        }
+        .checkout-title { font-size: 17px; font-weight: 700; color: #1a1a1a; margin-bottom: 14px; text-align: center; }
+        .checkout-ewallet-info {
+            display: flex; align-items: center; gap: 10px; background-color: #f5f5f5;
+            border-radius: 8px; padding: 10px; margin-bottom: 14px;
+        }
+        .checkout-ewallet-icon { width: 44px; height: 44px; border-radius: 8px; flex-shrink: 0; }
+        .checkout-ewallet-name { font-size: 15px; font-weight: 700; color: #1a1a1a; }
+        .checkout-item {
+            background-color: #f5f5f5; border-radius: 8px; padding: 10px;
+            margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center;
+        }
+        .checkout-item-name { font-size: 13px; font-weight: 600; color: #333333; }
+        .checkout-item-qty { font-size: 12px; color: #777777; }
+        .checkout-total {
+            font-size: 15px; font-weight: 700; color: #1a1a1a; text-align: right;
+            margin-bottom: 14px; padding: 10px; background-color: #fff8e8; border-radius: 8px;
+        }
+        .checkout-label { font-size: 12px; font-weight: 600; color: #555555; margin-bottom: 4px; margin-top: 10px; }
+        .checkout-input {
+            width: 100%; padding: 10px 12px; border: 2px solid #e0e0e0;
+            border-radius: 8px; font-size: 14px; outline: none; margin-bottom: 4px;
+        }
+        .checkout-select {
+            width: 100%; padding: 10px 12px; border: 2px solid #e0e0e0;
+            border-radius: 8px; font-size: 14px; outline: none; margin-bottom: 4px;
+            background-color: #ffffff;
+        }
+        .payment-methods { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+        .payment-option {
+            display: flex; align-items: center; gap: 10px; background-color: #f5f5f5;
+            border-radius: 8px; padding: 10px 12px; cursor: pointer; border: 2px solid transparent;
+        }
+        .payment-option.selected { border-color: #f7971e; background-color: #fff8e8; }
+        .payment-option img { width: 55px; height: 28px; object-fit: contain; border-radius: 4px; flex-shrink: 0; }
+        .payment-option-name { font-size: 13px; font-weight: 600; color: #333333; }
+        .contact-methods { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+        .contact-option {
+            display: flex; align-items: center; gap: 10px; background-color: #f5f5f5;
+            border-radius: 8px; padding: 10px 12px; cursor: pointer; border: 2px solid transparent;
+            font-weight: 600; font-size: 13px; color: #333333;
+        }
+        .contact-option.selected { border-color: #f7971e; background-color: #fff8e8; }
+        .contact-option-disabled { opacity: 0.5; cursor: not-allowed; }
+        .checkout-buttons { display: flex; gap: 8px; margin-top: 16px; }
+        .checkout-cancel {
+            flex: 1; padding: 11px; border: 2px solid #cccccc; border-radius: 8px;
+            background: #ffffff; font-weight: 700; font-size: 13px; cursor: pointer; color: #555555; outline: none;
+        }
+        .checkout-confirm {
+            flex: 2; padding: 11px; border: none; border-radius: 8px;
+            background: #25D366; color: #ffffff; font-weight: 700; font-size: 13px; cursor: pointer; outline: none;
+        }
+        .howto-content { padding: 16px 14px; line-height: 1.7; font-size: 14px; color: #333333; }
+        .howto-content h3 { margin-top: 16px; margin-bottom: 6px; font-size: 16px; }
+        .howto-content ol { padding-left: 20px; }
+        .howto-content li { margin-bottom: 8px; }
+        footer {
+            background-color: #f5f5f5; border-top: 1px solid #e0e0e0;
+            padding: 20px 16px; margin-top: 16px; text-align: center;
+        }
+        .footer-logo { height: 34px; margin-bottom: 10px; cursor: pointer; }
+        .footer-links { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; margin-bottom: 8px; }
+        .footer-links a { text-decoration: none; color: #555555; font-size: 12px; font-weight: 500; cursor: pointer; }
+        .footer-copy { font-size: 11px; color: #999999; }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-top">
+            <div class="logo-container" onclick="goHome()">
+                <img src="https://i.supaimg.com/b1224b0e-1436-4cd1-b440-a556cc6632e8/c33c84d2-8923-400e-a660-3eb672adffeb.png" class="logo-full" draggable="false">
+            </div>
+            <div class="menu-icon" onclick="toggleSidebar()"><span></span><span></span><span></span></div>
+        </div>
+        <div class="nav-bottom">
+            <div class="marquee-container">
+                <div class="marquee-track">
+                    <span class="marquee-text">TOP UP SALDO DI GAMBLIT BETDICE GROWBIT CASEBET DI GROWSHOP</span>
+                    <span class="marquee-text">HARGA MURAH PAKE BANGET</span>
+                    <span class="marquee-text">FAST TRANFER FAST TOP UP ANTI PENDING</span>
+                    <span class="marquee-text">TANPA BIAYA ADMIN TAMBAHAN</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+    <div class="sidebar" id="sidebar">
+        <button class="sidebar-close" onclick="toggleSidebar()">&times;</button>
+        <ul class="sidebar-menu">
+            <li><a href="#" onclick="goHome();toggleSidebar();">HOME</a></li>
+            <li><a href="#" onclick="toggleSidebar();">KATEGORI</a></li>
+            <li><a href="#" onclick="openHowTo();toggleSidebar();">CARA TOP UP</a></li>
+            <li><a href="#" onclick="toggleSidebar();">KONTAK</a></li>
+        </ul>
+    </div>
+
+    <div id="homePage" class="page active">
+        <div class="banner-section">
+            <div class="banner-container" id="bannerContainer">
+                <img src="https://i.supaimg.com/b1224b0e-1436-4cd1-b440-a556cc6632e8/290fda19-917a-4bf4-8adb-a2bef571f389.png" class="banner-slide active" draggable="false">
+                <img src="https://i.supaimg.com/b1224b0e-1436-4cd1-b440-a556cc6632e8/19c46e31-9008-4c9f-b330-02df382b4850.png" class="banner-slide" draggable="false">
+            </div>
+            <div class="banner-dots">
+                <button class="banner-dot active" onclick="goToBanner(0)"></button>
+                <button class="banner-dot" onclick="goToBanner(1)"></button>
+            </div>
+        </div>
+        <div class="section-header"><span class="section-title">BALANCE WEBSITE</span></div>
+        <div class="grid-container">
+            <button class="grid-card" onclick="openCategory('gamblit')"><img src="https://i.supaimg.com/b1224b0e-1436-4cd1-b440-a556cc6632e8/8a551511-ecf0-433f-8ae8-c2b41c6c407e.png" draggable="false"></button>
+            <button class="grid-card" onclick="openCategory('casebet')"><img src="https://i.supaimg.com/b1224b0e-1436-4cd1-b440-a556cc6632e8/54bde3fd-6730-4b03-ab40-c14f41b71c3c.png" draggable="false"></button>
+            <button class="grid-card" onclick="openCategory('growbit')"><img src="https://i.supaimg.com/b1224b0e-1436-4cd1-b440-a556cc6632e8/c1967f03-ad5a-40cd-a24a-c7a9fd11f6ff.png" draggable="false"></button>
+            <button class="grid-card" onclick="openCategory('betdice')"><img src="https://i.supaimg.com/b1224b0e-1436-4cd1-b440-a556cc6632e8/9c9185c0-5de0-4cf4-b82f-28dde45625d9.png" draggable="false"></button>
+        </div>
+        <div class="section-divider"></div>
+        <div class="section-header"><span class="section-title">SALDO E-WALLET</span></div>
+        <div class="grid-container">
+            <button class="grid-card" onclick="openCategory('dana')"><img src="https://i.supaimg.com/b1224b0e-1436-4cd1-b440-a556cc6632e8/a2336e97-7560-4e3b-92d6-c6f992d8c43d.png" draggable="false"></button>
+            <button class="grid-card" onclick="openCategory('gopay')"><img src="https://i.supaimg.com/b1224b0e-1436-4cd1-b440-a556cc6632e8/6cbc4720-e5b9-431e-8621-681f4f920f3b.png" draggable="false"></button>
+            <button class="grid-card" onclick="openCategory('shopeepay')"><img src="https://i.supaimg.com/b1224b0e-1436-4cd1-b440-a556cc6632e8/dd17694b-b1f5-4726-bf0b-9a4b80763910.png" draggable="false"></button>
+            <button class="grid-card" onclick="openCategory('ovo')"><img src="https://i.supaimg.com/b1224b0e-1436-4cd1-b440-a556cc6632e8/433655d9-6412-4d58-ba0b-9465058d4531.png" draggable="false"></button>
+        </div>
+    </div>
+
+    <div id="categoryPage" class="page">
+        <button class="back-btn" onclick="goHome()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>Back</button>
+        <div class="category-title" id="categoryTitle"></div>
+        <div class="category-search"><input type="text" class="category-search-input" placeholder="Cari item..." oninput="filterItems()" id="categorySearchInput"></div>
+        <div class="items-container" id="itemsContainer"></div>
+    </div>
+
+    <div id="howToPage" class="page">
+        <button class="back-btn" onclick="goHome()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>Back</button>
+        <div class="category-title">CARA TOP UP</div>
+        <div class="howto-content">
+            <h3>CARA TOP UP E-WALLET</h3>
+            <ol><li>Pilih E-Wallet</li><li>Pilih nominal</li><li>Tentukan QTY</li><li>Klik BUY</li><li>Isi nomor HP tujuan</li><li>Pilih pembayaran QRISS/E-Wallet</li><li>Pilih kontak WA</li><li>PESAN VIA WHATSAPP</li></ol>
+            <h3>CARA TOP UP BALANCE WEBSITE</h3>
+            <ol><li>Pilih game</li><li>Pilih item DL/BGL</li><li>Tentukan QTY</li><li>Klik BUY</li><li>Isi User ID</li><li>Isi kontak</li><li>Pilih pembayaran</li><li>PESAN VIA WHATSAPP</li></ol>
+        </div>
+    </div>
+
+    <div class="checkout-overlay" id="checkoutOverlay"><div class="checkout-modal" id="checkoutModal"></div></div>
+
+    <footer>
+        <img src="https://i.supaimg.com/b1224b0e-1436-4cd1-b440-a556cc6632e8/c33c84d2-8923-400e-a660-3eb672adffeb.png" class="footer-logo" draggable="false" onclick="goHome()">
+        <div class="footer-links"><a onclick="goHome()">HOME</a><a>KATEGORI</a><a onclick="openHowTo()">CARA TOP UP</a><a>KONTAK</a></div>
+        <div class="footer-copy">&copy; 2026 GROWSHOP. ALL RIGHTS RESERVED.</div>
+    </footer>
+
+    <script>
+        var WA_NUMBER = '628987741656';
+        var dlIcon = 'https://i.supaimg.com/b1224b0e-1436-4cd1-b440-a556cc6632e8/f40baffe-26c4-42e4-a871-a87e6dc0376d.png';
+        var bglIcon = 'https://i.supaimg.com/b1224b0e-1436-4cd1-b440-a556cc6632e8/3c31b95d-9439-458a-90b5-acbc5d876a3c.png';
+        var qrissIcon = 'https://i.supaimg.com/b1224b0e-1436-4cd1-b440-a556cc6632e8/c1e3b851-085d-49a1-b8bb-9afaa7173d19.jpg';
+        var ewalletPayIcon = 'https://i.supaimg.com/b1224b0e-1436-4cd1-b440-a556cc6632e8/4a44f358-c3cc-4024-a010-04e7fda194ac.png';
+        var ewalletIcons = {
+            dana: 'https://i.supaimg.com/b1224b0e-1436-4cd1-b440-a556cc6632e8/a2336e97-7560-4e3b-92d6-c6f992d8c43d.png',
+            gopay: 'https://i.supaimg.com/b1224b0e-1436-4cd1-b440-a556cc6632e8/6cbc4720-e5b9-431e-8621-681f4f920f3b.png',
+            shopeepay: 'https://i.supaimg.com/b1224b0e-1436-4cd1-b440-a556cc6632e8/dd17694b-b1f5-4726-bf0b-9a4b80763910.png',
+            ovo: 'https://i.supaimg.com/b1224b0e-1436-4cd1-b440-a556cc6632e8/433655d9-6412-4d58-ba0b-9465058d4531.png'
+        };
+
+        function getAdminFee(price) {
+            if (price >= 1000 && price <= 5000) return 500;
+            if (price >= 6000 && price <= 15000) return 1000;
+            if (price >= 16000 && price <= 50000) return 3000;
+            if (price >= 51000 && price <= 100000) return 5000;
+            return 0;
+        }
+
+        var gameItems = {
+            gamblit: [
+                { name: '1 DL GAMBLIT', priceNum: 150, icon: dlIcon },
+                { name: '25 DL GAMBLIT', priceNum: 3750, icon: dlIcon },
+                { name: '50 DL GAMBLIT', priceNum: 7500, icon: dlIcon },
+                { name: '1 BGL GAMBLIT', priceNum: 15000, icon: bglIcon },
+                { name: '5 BGL GAMBLIT', priceNum: 75000, icon: bglIcon },
+                { name: '25 BGL GAMBLIT', priceNum: 375000, icon: bglIcon }
+            ],
+            casebet: [
+                { name: '1 DL CASEBET', priceNum: 150, icon: dlIcon },
+                { name: '25 DL CASEBET', priceNum: 3750, icon: dlIcon },
+                { name: '50 DL CASEBET', priceNum: 7500, icon: dlIcon },
+                { name: '1 BGL CASEBET', priceNum: 15000, icon: bglIcon },
+                { name: '5 BGL CASEBET', priceNum: 75000, icon: bglIcon },
+                { name: '25 BGL CASEBET', priceNum: 375000, icon: bglIcon }
+            ],
+            growbit: [
+                { name: '1 DL GROWBIT', priceNum: 150, icon: dlIcon },
+                { name: '25 DL GROWBIT', priceNum: 3750, icon: dlIcon },
+                { name: '50 DL GROWBIT', priceNum: 7500, icon: dlIcon },
+                { name: '1 BGL GROWBIT', priceNum: 15000, icon: bglIcon },
+                { name: '5 BGL GROWBIT', priceNum: 75000, icon: bglIcon },
+                { name: '25 BGL GROWBIT', priceNum: 375000, icon: bglIcon }
+            ],
+            betdice: [
+                { name: '1 DL BETDICE', priceNum: 150, icon: dlIcon },
+                { name: '25 DL BETDICE', priceNum: 3750, icon: dlIcon },
+                { name: '50 DL BETDICE', priceNum: 7500, icon: dlIcon },
+                { name: '1 BGL BETDICE', priceNum: 15000, icon: bglIcon },
+                { name: '5 BGL BETDICE', priceNum: 75000, icon: bglIcon },
+                { name: '25 BGL BETDICE', priceNum: 375000, icon: bglIcon }
+            ]
+        };
+
+        var ewalletCategories = {
+            dana: { name: 'DANA', items: [
+                { name: 'DANA 1.000', priceNum: 1000 }, { name: 'DANA 2.000', priceNum: 2000 },
+                { name: 'DANA 3.000', priceNum: 3000 }, { name: 'DANA 4.000', priceNum: 4000 },
+                { name: 'DANA 5.000', priceNum: 5000 }, { name: 'DANA 10.000', priceNum: 10000 },
+                { name: 'DANA 20.000', priceNum: 20000 }, { name: 'DANA 25.000', priceNum: 25000 },
+                { name: 'DANA 50.000', priceNum: 50000 }, { name: 'DANA 75.000', priceNum: 75000 },
+                { name: 'DANA 100.000', priceNum: 100000 }
+            ]},
+            gopay: { name: 'GOPAY', items: [
+                { name: 'GOPAY 1.000', priceNum: 1000 }, { name: 'GOPAY 2.000', priceNum: 2000 },
+                { name: 'GOPAY 3.000', priceNum: 3000 }, { name: 'GOPAY 4.000', priceNum: 4000 },
+                { name: 'GOPAY 5.000', priceNum: 5000 }, { name: 'GOPAY 10.000', priceNum: 10000 },
+                { name: 'GOPAY 20.000', priceNum: 20000 }, { name: 'GOPAY 25.000', priceNum: 25000 },
+                { name: 'GOPAY 50.000', priceNum: 50000 }, { name: 'GOPAY 75.000', priceNum: 75000 },
+                { name: 'GOPAY 100.000', priceNum: 100000 }
+            ]},
+            shopeepay: { name: 'SHOPEEPAY', items: [
+                { name: 'SHOPEEPAY 1.000', priceNum: 1000 }, { name: 'SHOPEEPAY 2.000', priceNum: 2000 },
+                { name: 'SHOPEEPAY 3.000', priceNum: 3000 }, { name: 'SHOPEEPAY 4.000', priceNum: 4000 },
+                { name: 'SHOPEEPAY 5.000', priceNum: 5000 }, { name: 'SHOPEEPAY 10.000', priceNum: 10000 },
+                { name: 'SHOPEEPAY 20.000', priceNum: 20000 }, { name: 'SHOPEEPAY 25.000', priceNum: 25000 },
+                { name: 'SHOPEEPAY 50.000', priceNum: 50000 }, { name: 'SHOPEEPAY 75.000', priceNum: 75000 },
+                { name: 'SHOPEEPAY 100.000', priceNum: 100000 }
+            ]},
+            ovo: { name: 'OVO', items: [
+                { name: 'OVO 1.000', priceNum: 1000 }, { name: 'OVO 2.000', priceNum: 2000 },
+                { name: 'OVO 3.000', priceNum: 3000 }, { name: 'OVO 4.000', priceNum: 4000 },
+                { name: 'OVO 5.000', priceNum: 5000 }, { name: 'OVO 10.000', priceNum: 10000 },
+                { name: 'OVO 20.000', priceNum: 20000 }, { name: 'OVO 25.000', priceNum: 25000 },
+                { name: 'OVO 50.000', priceNum: 50000 }, { name: 'OVO 75.000', priceNum: 75000 },
+                { name: 'OVO 100.000', priceNum: 100000 }
+            ]}
+        };
+
+        var currentCategory = '';
+        var currentBanner = 0;
+        var bannerInterval;
+        var totalBanners = 2;
+
+        function startBannerSlider() {
+            bannerInterval = setInterval(function() {
+                currentBanner = (currentBanner + 1) % totalBanners;
+                updateBanner();
+            }, 4000);
+        }
+        function updateBanner() {
+            var slides = document.querySelectorAll('.banner-slide');
+            var dots = document.querySelectorAll('.banner-dot');
+            for (var i = 0; i < slides.length; i++) slides[i].classList.toggle('active', i === currentBanner);
+            for (var j = 0; j < dots.length; j++) dots[j].classList.toggle('active', j === currentBanner);
+        }
+        function goToBanner(index) { currentBanner = index; updateBanner(); clearInterval(bannerInterval); startBannerSlider(); }
+        startBannerSlider();
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('sidebarOverlay').classList.toggle('active');
+        }
+
+        function openCategory(cat) {
+            currentCategory = cat;
+            var items, name;
+            if (gameItems[cat]) {
+                items = gameItems[cat];
+                name = cat.toUpperCase();
+            } else {
+                items = ewalletCategories[cat].items;
+                name = ewalletCategories[cat].name;
+            }
+            document.getElementById('homePage').classList.remove('active');
+            document.getElementById('howToPage').classList.remove('active');
+            document.getElementById('categoryPage').classList.add('active');
+            document.getElementById('categoryTitle').textContent = name;
+            document.getElementById('categorySearchInput').value = '';
+            renderItems(items, cat);
+            window.scrollTo(0, 0);
+        }
+
+        function openHowTo() {
+            document.getElementById('homePage').classList.remove('active');
+            document.getElementById('categoryPage').classList.remove('active');
+            document.getElementById('howToPage').classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        function renderItems(items, cat) {
+            var isEwallet = ewalletCategories[cat];
+            var html = '';
+            for (var i = 0; i < items.length; i++) {
+                var item = items[i];
+                html += '<div class="item-card" data-item-name="' + item.name.toLowerCase() + '">';
+                if (item.icon) html += '<img src="' + item.icon + '" class="item-icon" draggable="false">';
+                html += '<div class="item-info"><div class="item-name">' + item.name + '</div>';
+                html += '<span class="item-price">' + item.priceNum.toLocaleString('id-ID') + ' RP</span>';
+                if (isEwallet) {
+                    var admin = getAdminFee(item.priceNum);
+                    html += '<div class="item-admin">Biaya admin: Rp ' + admin.toLocaleString('id-ID') + '</div>';
+                }
+                html += '</div><div class="item-controls">';
+                html += '<button class="qty-btn" onclick="changeQty(' + i + ',-1)">-</button>';
+                html += '<span class="qty-display" id="qty-' + i + '">1</span>';
+                html += '<button class="qty-btn" onclick="changeQty(' + i + ',1)">+</button>';
+                html += '<button class="buy-btn" onclick="openCheckout(' + i + ')">BUY</button>';
+                html += '</div></div>';
+            }
+            document.getElementById('itemsContainer').innerHTML = html;
+        }
+
+        function filterItems() {
+            var query = document.getElementById('categorySearchInput').value.toLowerCase();
+            var cards = document.querySelectorAll('#itemsContainer .item-card');
+            for (var i = 0; i < cards.length; i++) {
+                var name = cards[i].getAttribute('data-item-name');
+                cards[i].classList.toggle('hidden', name && name.indexOf(query) === -1);
+            }
+        }
+
+        function goHome() {
+            document.getElementById('categoryPage').classList.remove('active');
+            document.getElementById('howToPage').classList.remove('active');
+            document.getElementById('homePage').classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        function changeQty(index, delta) {
+            var qtyEl = document.getElementById('qty-' + index);
+            var current = parseInt(qtyEl.textContent);
+            current += delta;
+            if (current < 1) current = 1;
+            if (current > 5) current = 5;
+            qtyEl.textContent = current;
+        }
+
+        var checkoutItemIndex = 0;
+        var selectedPayment = '';
+
+        function openCheckout(index) {
+            checkoutItemIndex = index;
+            selectedPayment = '';
+            var isGame = gameItems[currentCategory];
+            var items = isGame ? gameItems[currentCategory] : ewalletCategories[currentCategory].items;
+            var item = items[index];
+            var qty = parseInt(document.getElementById('qty-' + index).textContent);
+            var total = item.priceNum * qty;
+            var admin = isGame ? 0 : getAdminFee(item.priceNum) * qty;
+
+            var modalHTML = '<div class="checkout-title">' + (isGame ? 'CHECKOUT ' + currentCategory.toUpperCase() : 'BELI ' + ewalletCategories[currentCategory].name) + '</div>';
+            if (!isGame) {
+                modalHTML += '<div class="checkout-ewallet-info"><img src="' + ewalletIcons[currentCategory] + '" class="checkout-ewallet-icon"><div><div class="checkout-ewallet-name">' + ewalletCategories[currentCategory].name + '</div></div></div>';
+            }
+            modalHTML += '<div class="checkout-item"><div><div class="checkout-item-name">' + item.name + '</div><div class="checkout-item-qty">QTY: ' + qty + '</div></div><div style="font-weight:700;color:#cc7a00;">' + item.priceNum.toLocaleString('id-ID') + ' RP</div></div>';
+            if (admin > 0) modalHTML += '<div style="font-size:12px;color:#999;text-align:right;">Admin: Rp ' + admin.toLocaleString('id-ID') + '</div>';
+            modalHTML += '<div class="checkout-total">TOTAL: Rp ' + (total + admin).toLocaleString('id-ID') + '</div>';
+
+            if (isGame) {
+                modalHTML += '<div class="checkout-label">USER ID</div><input type="text" class="checkout-input" id="checkoutGameId">';
+                modalHTML += '<div class="checkout-label">KONTAK</div><input type="text" class="checkout-input" id="checkoutContact">';
+            } else {
+                modalHTML += '<div class="checkout-label">NO HP TUJUAN</div><input type="text" class="checkout-input" id="checkoutPhone">';
+            }
+            modalHTML += '<div class="checkout-label">PEMBAYARAN</div><div class="payment-methods">';
+            modalHTML += '<div class="payment-option" onclick="selectPayment(\'qriss\')" id="pay-qriss"><img src="' + qrissIcon + '"><span class="payment-option-name">QRISS</span></div>';
+            modalHTML += '<div class="payment-option" onclick="selectPayment(\'ewallet\')" id="pay-ewallet"><img src="' + ewalletPayIcon + '"><span class="payment-option-name">E-WALLET/BANK</span></div>';
+            modalHTML += '</div><div id="ewalletTransferFields" style="display:none;">';
+            modalHTML += '<div class="checkout-label">PENGIRIM</div><input type="text" class="checkout-input" id="checkoutSender">';
+            modalHTML += '<select class="checkout-select" id="checkoutSenderWallet"><option value="">Pilih</option><option>DANA</option><option>GOPAY</option><option>LINKAJA</option><option>SHOPEEPAY</option><option>OVO</option><option>BCA</option><option>BRI</option><option>BNI</option><option>MANDIRI</option></select></div>';
+            modalHTML += '<div class="checkout-label">KONTAK</div><div class="contact-methods">';
+            modalHTML += '<div class="contact-option selected" style="color:#25D366;">WHATSAPP</div>';
+            modalHTML += '<div class="contact-option contact-option-disabled" style="color:#5865F2;">DISCORD (SEGERA)</div></div>';
+            modalHTML += '<div class="checkout-buttons"><button class="checkout-cancel" onclick="closeCheckout()">BATAL</button><button class="checkout-confirm" onclick="confirmCheckout()">PESAN VIA WHATSAPP</button></div>';
+
+            document.getElementById('checkoutModal').innerHTML = modalHTML;
+            document.getElementById('checkoutOverlay').classList.add('active');
+        }
+
+        function selectPayment(method) {
+            selectedPayment = method;
+            document.querySelectorAll('.payment-option').forEach(function(o) { o.classList.remove('selected'); });
+            document.getElementById('pay-' + method).classList.add('selected');
+            var ewf = document.getElementById('ewalletTransferFields');
+            if (ewf) ewf.style.display = method === 'ewallet' ? 'block' : 'none';
+        }
+
+        function closeCheckout() { document.getElementById('checkoutOverlay').classList.remove('active'); }
+
+        function confirmCheckout() {
+            var isGame = gameItems[currentCategory];
+            var items = isGame ? gameItems[currentCategory] : ewalletCategories[currentCategory].items;
+            var item = items[checkoutItemIndex];
+            var qty = document.getElementById('qty-' + checkoutItemIndex).textContent;
+            var total = item.priceNum * parseInt(qty);
+            var admin = isGame ? 0 : getAdminFee(item.priceNum) * parseInt(qty);
+
+            if (!selectedPayment) { alert('Pilih metode pembayaran'); return; }
+
+            var message = 'Halo GROWSHOP,%0A%0A' +
+                'ITEM: ' + item.name + '%0A' +
+                'QTY: ' + qty + '%0A' +
+                'TOTAL: Rp ' + (total + admin).toLocaleString('id-ID') + '%0A' +
+                'PEMBAYARAN: ' + selectedPayment.toUpperCase();
+
+            if (isGame) {
+                var gid = document.getElementById('checkoutGameId').value.trim();
+                var c = document.getElementById('checkoutContact').value.trim();
+                if (!gid || !c) { alert('Isi semua field'); return; }
+                message += '%0AUSER ID: ' + gid + '%0AKONTAK: ' + c;
+            } else {
+                var hp = document.getElementById('checkoutPhone').value.trim();
+                if (!hp) { alert('Masukkan nomor HP'); return; }
+                message += '%0ANO HP: ' + hp;
+            }
+
+            if (selectedPayment === 'ewallet') {
+                var s = document.getElementById('checkoutSender').value.trim();
+                var sw = document.getElementById('checkoutSenderWallet').value;
+                if (!s || !sw) { alert('Isi data pengirim'); return; }
+                message += '%0APENGIRIM: ' + s + ' (' + sw + ')';
+            }
+
+            window.open('https://wa.me/' + WA_NUMBER + '?text=' + message, '_blank');
+            closeCheckout();
+        }
+
+        document.getElementById('checkoutOverlay').addEventListener('click', function(e) {
+            if (e.target === this) closeCheckout();
+        });
+    </script>
+</body>
+</html>           if (e.target === this) closeCheckout();
+        });
+    </script>
+</body>
+</html>=== this) closeCheckout();
+        });
+    </script>
+</body>
+</html>html>
